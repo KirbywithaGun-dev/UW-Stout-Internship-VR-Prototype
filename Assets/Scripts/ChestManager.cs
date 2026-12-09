@@ -3,7 +3,6 @@ using TMPro;
 
 public class ChestManager : MonoBehaviour
 {
-    // TODO: animate lid when player solves puzzle
     [SerializeField] private TMP_Text redText;
     [SerializeField] private TMP_Text greenText;
     [SerializeField] private TMP_Text blueText;

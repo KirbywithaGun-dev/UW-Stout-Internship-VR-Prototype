@@ -8,7 +8,8 @@ public class BookshelfManager : MonoBehaviour
 	[SerializeField] private GameObject greenSocketObject;
 	[SerializeField] private GameObject redSocketObject;
     [SerializeField] private GameObject Key;
-    
+    [SerializeField] private Animator chestLid;
+
     private XRSocketInteractor blueSocket;
     private XRSocketInteractor greenSocket;
     private XRSocketInteractor redSocket;
@@ -60,11 +61,12 @@ public class BookshelfManager : MonoBehaviour
             Debug.Log("Red shelf has id: " + redId);
         }
 
-        // If each socket has the correct book, spawn the key
+        // If each socket has the correct book, open chest with the key inside
         if(blueId == 1 && greenId == 2 && redId == 3)
         {
             Debug.Log("Bookcase Puzzle Solved!");
             Key.gameObject.SetActive(true);
+            chestLid.Play("hinge_open");
         }
 	}
 }
