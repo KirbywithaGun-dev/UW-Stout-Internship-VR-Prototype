@@ -1,45 +1,71 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 
 public class TeleportationActivator : MonoBehaviour
 {
-    // Teleport ray gameobject
-    public XRRayInteractor teleportInteractor;
-	// UI ray interactor
-	public XRRayInteractor rayInteractor;
-    // Teleport input action
-    public InputActionProperty teleportActivatorAction;
+    [SerializeField] private XRRayInteractor teleportInteractor;
+    [SerializeField] private XRRayInteractor rayInteractor;
+    [SerializeField] private InputActionProperty teleportActivatorAction;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private UnityAction<UIHoverEventArgs> uiHoverListener;
+
+    private void Awake()
     {
-        // Hide teleport ray by default
-        teleportInteractor.gameObject.SetActive(false);
-        teleportActivatorAction.action.performed += Action_performed;
-		rayInteractor.uiHoverEntered.AddListener(x => DisableTeleportRay());
+        // Keep a stable delegate so it can be removed later.
+        uiHoverListener = _ => DisableTeleportRay();
     }
 
-    // If teleport action is held, show teleport ray
-    private void Action_performed(InputAction.CallbackContext obj)
+    private void OnEnable()
     {
-		// If the player is currently interacting with UI, disable teleport
-		if(rayInteractor && rayInteractor.IsOverUIGameObject()){return;}
+        if (teleportActivatorAction.action != null)
+            teleportActivatorAction.action.performed += OnTeleportPerformed;
+
+        if (rayInteractor != null)
+            rayInteractor.uiHoverEntered.AddListener(uiHoverListener);
+    }
+
+    private void Start()
+    {
+        DisableTeleportRay();
+    }
+
+    private void OnDisable()
+    {
+        if (teleportActivatorAction.action != null)
+            teleportActivatorAction.action.performed -= OnTeleportPerformed;
+
+        if (rayInteractor != null)
+            rayInteractor.uiHoverEntered.RemoveListener(uiHoverListener);
+
+        DisableTeleportRay();
+    }
+
+    private void OnTeleportPerformed(InputAction.CallbackContext context)
+    {
+        if (teleportInteractor == null)
+            return;
+
+        if (rayInteractor != null && rayInteractor.IsOverUIGameObject())
+            return;
+
         teleportInteractor.gameObject.SetActive(true);
     }
-	
-	public void DisableTeleportRay()
-	{
-		teleportInteractor.gameObject.SetActive(false);
-	}
 
-    // Update is called once per frame
-    void Update()
+    public void DisableTeleportRay()
     {
-        // If teleport action released, hide teleport ray
-        if (teleportActivatorAction.action.WasReleasedThisFrame())
-        {
+        if (teleportInteractor != null)
             teleportInteractor.gameObject.SetActive(false);
+    }
+
+    private void Update()
+    {
+        if (teleportActivatorAction.action != null &&
+            teleportActivatorAction.action.WasReleasedThisFrame())
+        {
+            DisableTeleportRay();
         }
     }
 }
